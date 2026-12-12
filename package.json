@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Qwizzle \u2014 a customizable Wordle-inspired quiz engine",
+  "description": "Qwizzle — a customizable Wordle-inspired quiz engine",
   "author": "Adil Leghari",
   "license": "MIT",
   "packageManager": "pnpm@9.0.0",
