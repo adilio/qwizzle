@@ -33,7 +33,7 @@ netlify env:set LLM_API_KEY <new-key> --context production
 
 Nothing else is blocked by this — only the AI palette. The other values lost in
 the same overwrite don't matter: `VITE_SUPABASE_URL` is derivable, the anon key
-is inlined in qwizzle's keep-alive workflow, and the rest belong to the Supabase
+is inlined in 4dl.ca's keep-alive workflow, and the rest belong to the Supabase
 project being deleted in step 3 below.
 
 ### 2. Sign in once on qwizzle.4dl.ca, to confirm the round-trip
@@ -53,19 +53,22 @@ wrong, it will be here.
 Deliberately **not** done. This plan sequences deletion after production is
 verified, verification is one click short, and this is the only irreversible act
 in the whole document. Holding costs nothing: the Supabase code is already dead
-in production (its env vars are gone, so the client is null), and its keep-alive
-is still green, so the project stays healthy meanwhile.
+in production (its env vars are gone, so the client is null), and the project is
+kept awake meanwhile by the central keep-alive in `4dl.ca` (qwizzle's in-repo
+keep-alive was moved there on 2026-12-12).
 
 When step 2 passes:
 
 ```sh
 cd /Users/adil/Code/qwizzle
-git rm -r src/supabase supabase .github/workflows/supabase-keepalive.yml
+git rm -r src/supabase supabase
 pnpm remove @supabase/supabase-js
 pnpm verify && git commit && git push
 ```
 
-Then delete project `qxdipvsqnjzqbzkuzcua` **from the Supabase dashboard** — the
+Then remove the qwizzle entry from the matrix in
+`4dl.ca/.github/workflows/supabase-keepalive.yml`, and delete project
+`qxdipvsqnjzqbzkuzcua` **from the Supabase dashboard** — the
 management token that could have done it by API was lost in the same overwrite.
 
 ### 4. Optional — upgrade the PromptStash keep-alive ping from a read to a write
@@ -484,9 +487,9 @@ Worth noting the evidence is mildly reassuring: PromptStash's 4 real read pings
 (07-27 → 07-30) drew no further warning, while both prior warnings landed
 during the window when nothing was pinging. Not conclusive — do the upgrade.
 
-**qwizzle's keep-alive stays for now**, deliberately: the central cron doesn't
-ping qwizzle, so removing it before the Firebase cutover would leave that
-project unguarded. It goes in step 5, as the plan specifies.
+**qwizzle's keep-alive stayed in this repo at first**, because the central cron
+didn't ping qwizzle. On 2026-12-12 it moved into the central workflow in
+`4dl.ca`, after the in-repo cron kept failing once the project was paused.
 
 ### Step 4 — Dependabot alert #8: **done** (2026-07-31)
 
@@ -574,7 +577,7 @@ Netlify had no env vars set, so it was the only copy. Lost:
 | Value | Recoverable? |
 |---|---|
 | `VITE_SUPABASE_URL` | Yes — `https://qxdipvsqnjzqbzkuzcua.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | Yes — inlined in qwizzle's keep-alive workflow |
+| `VITE_SUPABASE_ANON_KEY` | Yes — inlined in 4dl.ca's keep-alive workflow |
 | `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`, `SUPABASE_ACCESS_TOKEN` | From the Supabase dashboard, if ever needed — and the project is being deleted |
 | **`LLM_API_KEY`** | **No.** Mint a new Anthropic key. |
 
